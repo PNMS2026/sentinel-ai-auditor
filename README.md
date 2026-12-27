@@ -4,16 +4,16 @@
 
 ### Multi-Model AI Security Assessment & Code Auditing Platform
 
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![Puppeteer](https://img.shields.io/badge/Puppeteer-Dynamic%20Crawl-40B5A4?style=for-the-badge&logo=puppeteer&logoColor=white)](https://pptr.dev/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-AI%20Analysis-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
-[![NVIDIA NIM](https://img.shields.io/badge/NVIDIA%20NIM-DeepSeek%20R1-76B900?style=for-the-badge&logo=nvidia&logoColor=white)](https://build.nvidia.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](./LICENSE)
+[![Node.js](./assets/badges/nodejs.svg)](https://nodejs.org/)
+[![Express](./assets/badges/express.svg)](https://expressjs.com/)
+[![Puppeteer](./assets/badges/puppeteer.svg)](https://pptr.dev/)
+[![Google Gemini](./assets/badges/gemini.svg)](https://ai.google.dev/)
+[![NVIDIA NIM](./assets/badges/nvidia-nim.svg)](https://build.nvidia.com/)
+[![License: MIT](./assets/badges/license-mit.svg)](./LICENSE)
 
-[![GitHub Stars](https://img.shields.io/github/stars/PNMS2026/sentinel-ai-auditor?style=flat-square)](https://github.com/PNMS2026/sentinel-ai-auditor/stargazers)
-[![GitHub Issues](https://img.shields.io/github/issues/PNMS2026/sentinel-ai-auditor?style=flat-square)](https://github.com/PNMS2026/sentinel-ai-auditor/issues)
-[![Last Commit](https://img.shields.io/github/last-commit/PNMS2026/sentinel-ai-auditor?style=flat-square)](https://github.com/PNMS2026/sentinel-ai-auditor/commits/main)
+[![GitHub Stars](https://badgen.net/github/stars/PNMS2026/sentinel-ai-auditor?icon=github&color=blue)](https://github.com/PNMS2026/sentinel-ai-auditor/stargazers)
+[![GitHub Issues](https://badgen.net/github/open-issues/PNMS2026/sentinel-ai-auditor?icon=github&color=orange)](https://github.com/PNMS2026/sentinel-ai-auditor/issues)
+[![Last Commit](https://badgen.net/github/last-commit/PNMS2026/sentinel-ai-auditor?icon=github&color=green)](https://github.com/PNMS2026/sentinel-ai-auditor/commits/main)
 
 **9 Scanner Modules • 6 Static Code Rule Suites • 10 Security Header Checks • Multi-Model AI Triage • HTML Report Export**
 
