@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Security Auditor — Bug Bounty Intelligence Platform</title>
+  <meta name="description" content="AI-powered security auditing platform using NVIDIA NIM and Google Gemini for automated vulnerability detection and professional bug bounty report generation.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="logo-icon">🛡️</span>
+        <div>
+          <h1>AI Security Auditor</h1>
+        </div>
+        <span class="version">v1.0</span>
+      </div>
+      <div class="header-actions">
+        <div class="header-status">
+          <span id="header-status-dot" class="status-dot error"></span>
+          <span id="header-status-text">0/2 Models</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="switchTab('settings')">⚙️ Settings</button>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+      <!-- NAV TABS -->
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="scan" id="nav-scan">🎯 Scan</button>
+        <button class="nav-tab" data-tab="results" id="nav-results">📊 Results</button>
+        <button class="nav-tab" data-tab="report" id="nav-report">📋 Report</button>
+        <button class="nav-tab" data-tab="history" id="nav-history">📜 History</button>
+        <button class="nav-tab" data-tab="settings" id="nav-settings">⚙️ Settings</button>
+      </nav>
+
+      <!-- ===== SCAN PANEL ===== -->
+      <div class="tab-panel active" id="panel-scan">
+        <div class="scan-section">
+          <h2 class="section-title">🎯 Launch Security Scan</h2>
+
+          <div class="scan-card">
+            <!-- Scan Type Selector -->
+            <div class="scan-type-selector">
+              <button class="scan-type-btn active" data-type="url" id="btn-type-url">
+                <span class="icon">🌐</span>
+                Website URL Scan
+              </button>
+              <button class="scan-type-btn" data-type="code" id="btn-type-code">
+                <span class="icon">💻</span>
+                Source Code Analysis
+              </button>
+            </div>
+
+            <!-- URL Input -->
+            <div id="url-input-group">
+              <div class="input-group">
+                <label for="target-url">Target URL</label>
+                <input type="url" id="target-url" class="input-field" placeholder="https://example.com" autocomplete="off">
+              </div>
+              <p class="text-sm text-muted mt-1">⚠️ Only scan sites you own or have written authorization to test.</p>
+            </div>
+
+            <!-- Code Input -->
+            <div id="code-input-group" style="display: none;">
+              <div class="input-group">
+                <label for="code-language">Language</label>
+                <select id="code-language" class="input-field">
+                  <option value="auto">Auto-detect</option>
+                  <option value="javascript">JavaScript / Node.js</option>
+                  <option value="python">Python</option>
+                  <option value="java">Java</option>
+                  <option value="php">PHP</option>
+                  <option value="csharp">C#</option>
+                  <option value="go">Go</option>
+                  <option value="rust">Rust</option>
+                  <option value="typescript">TypeScript</option>
+                  <option value="ruby">Ruby</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="target-code">Paste Source Code</label>
+                <textarea id="target-code" class="input-field" placeholder="Paste your code here for security analysis...&#10;&#10;The AI will analyze for:&#10;• Known vulnerability patterns (OWASP Top 10)&#10;• Unknown/novel vulnerabilities&#10;• Business logic flaws & loopholes&#10;• Data flow issues&#10;• Hardcoded secrets"></textarea>
+              </div>
+            </div>
+
+            <!-- Launch Button -->
+            <button class="btn btn-primary btn-lg" id="scan-btn" onclick="startScan()">
+              🚀 Launch Scan
+            </button>
+
+            <!-- Progress -->
+            <div class="scan-progress" id="scan-progress">
+              <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+              </div>
+              <div class="progress-log" id="progress-log"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== RESULTS PANEL ===== -->
+      <div class="tab-panel" id="panel-results">
+        <h2 class="section-title">📊 Scan Results</h2>
+
+        <!-- Summary Cards -->
+        <div class="results-summary">
+          <div class="summary-card" id="risk-score-display">
+            <div class="card-value" style="color: var(--info)">—</div>
+            <div class="card-label">Risk Score</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-value" id="total-findings">0</div>
+            <div class="card-label">Total</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-value" style="color: var(--critical)" id="critical-count">0</div>
+            <div class="card-label">Critical</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-value" style="color: var(--high)" id="high-count">0</div>
+            <div class="card-label">High</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-value" style="color: var(--medium)" id="medium-count">0</div>
+            <div class="card-label">Medium</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-value" style="color: var(--low)" id="low-count">0</div>
+            <div class="card-label">Low</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-value" style="color: var(--success)" id="consensus-count">0</div>
+            <div class="card-label">AI Consensus</div>
+          </div>
+        </div>
+
+        <!-- Vulnerability List -->
+        <h3 class="section-title">🔴 Vulnerability Findings</h3>
+        <div class="vuln-list" id="vuln-list">
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>No Results Yet</h3>
+            <p>Run a security scan to see vulnerability findings here.</p>
+          </div>
+        </div>
+
+        <!-- Deep Findings -->
+        <h3 class="section-title mt-2">🧠 AI Deep Analysis — Unknown Patterns & Logic Flaws</h3>
+        <div class="vuln-list" id="deep-findings-list">
+          <div class="empty-state">
+            <div class="empty-icon">🧠</div>
+            <h3>No Deep Findings</h3>
+            <p>AI deep analysis results will appear here after scanning.</p>
+          </div>
+        </div>
+
+        <div class="mt-2 flex gap-1">
+          <button class="btn btn-primary" onclick="viewReport()">📋 View Full Report</button>
+          <button class="btn btn-secondary" onclick="downloadReportJson()">💾 Download JSON</button>
+        </div>
+      </div>
+
+      <!-- ===== REPORT PANEL ===== -->
+      <div class="tab-panel" id="panel-report">
+        <h2 class="section-title">📋 Security Report</h2>
+
+        <div class="report-actions">
+          <button class="btn btn-primary btn-sm" onclick="downloadReportHtml()">📥 Download HTML Report</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadReportJson()">💾 Download JSON</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportReport('both')">📤 Export to Server</button>
+        </div>
+
+        <div class="report-preview" id="report-preview-container">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No Report Generated</h3>
+            <p>Run a security scan first, then view the generated report here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== HISTORY PANEL ===== -->
+      <div class="tab-panel" id="panel-history">
+        <div class="flex justify-between items-center" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="margin-bottom:0">📜 Scan History</h2>
+          <button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑️ Clear History</button>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </div>
+
+      <!-- ===== SETTINGS PANEL ===== -->
+      <div class="tab-panel" id="panel-settings">
+        <h2 class="section-title">⚙️ API Configuration</h2>
+
+        <div class="settings-grid">
+          <!-- NVIDIA NIM -->
+          <div class="settings-card">
+            <h3>🟢 NVIDIA NIM API</h3>
+            <p class="text-sm text-muted" style="margin-bottom:1rem">
+              Get your free API key at <a href="https://build.nvidia.com" target="_blank" style="color: var(--accent-light)">build.nvidia.com</a>
+            </p>
+            <div class="input-group">
+              <label for="nvidia-api-key">API Key</label>
+              <div class="api-key-field">
+                <input type="password" id="nvidia-api-key" class="input-field" placeholder="nvapi-..." autocomplete="off">
+                <button class="btn btn-secondary btn-sm" onclick="saveNvidiaKey()">Save</button>
+              </div>
+              <div class="save-indicator" id="nvidia-save-indicator">✅ Saved</div>
+            </div>
+            <div class="input-group">
+              <label for="nvidia-model-select">Model</label>
+              <select id="nvidia-model-select" class="input-field" onchange="saveNvidiaModel()">
+                <option value="deepseek-ai/deepseek-r1">DeepSeek R1 (Recommended)</option>
+                <option value="meta/llama-3.3-70b-instruct">Llama 3.3 70B</option>
+                <option value="nvidia/nemotron-70b-instruct">Nemotron 70B</option>
+                <option value="qwen/qwen2.5-72b-instruct">Qwen 2.5 72B</option>
+              </select>
+            </div>
+            <div class="header-status mt-1" id="nvidia-status">
+              <span class="status-dot error"></span> Not configured
+            </div>
+          </div>
+
+          <!-- Gemini -->
+          <div class="settings-card">
+            <h3>🔵 Google Gemini API</h3>
+            <p class="text-sm text-muted" style="margin-bottom:1rem">
+              Get your free API key at <a href="https://aistudio.google.com" target="_blank" style="color: var(--accent-light)">aistudio.google.com</a>
+            </p>
+            <div class="input-group">
+              <label for="gemini-api-key">API Key</label>
+              <div class="api-key-field">
+                <input type="password" id="gemini-api-key" class="input-field" placeholder="AIza..." autocomplete="off">
+                <button class="btn btn-secondary btn-sm" onclick="saveGeminiKey()">Save</button>
+              </div>
+              <div class="save-indicator" id="gemini-save-indicator">✅ Saved</div>
+            </div>
+            <div class="input-group">
+              <label for="gemini-model-select">Model</label>
+              <select id="gemini-model-select" class="input-field" onchange="saveGeminiModel()">
+                <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended)</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+              </select>
+            </div>
+            <div class="header-status mt-1" id="gemini-status">
+              <span class="status-dot error"></span> Not configured
+            </div>
+          </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="settings-card mt-2" style="max-width: 100%">
+          <h3>💡 How Multi-Model Analysis Works</h3>
+          <p class="text-sm" style="color: var(--text-secondary); line-height: 1.8;">
+            The AI Security Auditor sends your scan data to <strong>both</strong> AI models simultaneously.
+            Each model independently analyzes the target for vulnerabilities using different reasoning approaches.
+            The results are then <strong>cross-referenced</strong>:
+          </p>
+          <ul style="margin: 1rem 0; padding-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 2;">
+            <li>🟢 <strong>Consensus findings</strong> (both models agree) → <strong>Higher confidence</strong>, severity maintained</li>
+            <li>🟡 <strong>Single-model findings</strong> (only one detects it) → Flagged for review, severity may be adjusted</li>
+            <li>🔍 <strong>Unknown/Novel vulnerabilities</strong> → Logic flaws, business logic bypasses, and attack chains that pattern matching misses</li>
+            <li>📊 <strong>Risk calibration</strong> → Combined risk score based on multi-model agreement</li>
+          </ul>
+          <p class="text-sm text-muted">For best results, configure both API keys. The system works with just one, but dual-model analysis significantly reduces false positives.</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

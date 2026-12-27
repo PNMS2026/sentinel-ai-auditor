@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Audit Report — {{REPORT_ID}}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #111827;
+      --bg-card: #1a2035;
+      --bg-card-hover: #1f2945;
+      --text-primary: #e8ecf4;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: #1e293b;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108, 92, 231, 0.2);
+      --critical: #ff1744;
+      --high: #ff6d00;
+      --medium: #ffd600;
+      --low: #00e5ff;
+      --info: #90a4ae;
+      --success: #00e676;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .report-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* HEADER */
+    .report-header {
+      text-align: center;
+      padding: 3rem 2rem;
+      margin-bottom: 2rem;
+      background: linear-gradient(135deg, var(--bg-secondary) 0%, #0d1525 100%);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--critical), var(--high), var(--medium), var(--success));
+    }
+
+    .report-header .logo { font-size: 3rem; margin-bottom: 0.5rem; }
+    .report-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .report-header .subtitle { color: var(--text-secondary); font-size: 0.95rem; }
+
+    .report-meta {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .report-meta span {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* RISK SCORE */
+    .risk-score-section {
+      text-align: center;
+      padding: 2rem;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .risk-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .risk-label { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .risk-sublabel { color: var(--text-secondary); font-size: 0.9rem; }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: 10px;
+      padding: 1.2rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-card .stat-value { font-size: 2rem; font-weight: 800; }
+    .stat-card .stat-label { color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.3rem; }
+
+    /* SECTIONS */
+    .section {
+      margin-bottom: 2rem;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* EXECUTIVE SUMMARY */
+    .executive-summary {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+
+    /* VULNERABILITY CARDS */
+    .vuln-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+      transition: transform 0.2s;
+    }
+    .vuln-card:hover { transform: translateY(-2px); background: var(--bg-card-hover); }
+
+    .vuln-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+    }
+    .vuln-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .severity-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge {
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge.consensus { background: rgba(0, 230, 118, 0.15); color: var(--success); border: 1px solid rgba(0, 230, 118, 0.3); }
+    .badge.unknown { background: rgba(255, 152, 0, 0.15); color: #ffab40; border: 1px solid rgba(255, 152, 0, 0.3); }
+    .badge.deep { background: rgba(179, 136, 255, 0.15); color: #b388ff; border: 1px solid rgba(179, 136, 255, 0.3); }
+
+    .vuln-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.8rem; }
+
+    .vuln-meta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .vuln-section { margin-bottom: 0.8rem; }
+    .vuln-section h4 { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.3rem; font-weight: 600; }
+    .vuln-section p { font-size: 0.92rem; line-height: 1.6; }
+    .vuln-section pre {
+      background: var(--bg-primary);
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+    }
+    .vuln-section.remediation {
+      background: rgba(0, 230, 118, 0.05);
+      border: 1px solid rgba(0, 230, 118, 0.15);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    /* DEEP FINDING */
+    .deep-finding { border-left: 4px solid #b388ff; }
+
+    /* ROADMAP */
+    .roadmap-item {
+      background: var(--bg-card);
+      border-radius: 10px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+    .roadmap-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .priority-badge {
+      padding: 0.25rem 0.7rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+      text-transform: uppercase;
+    }
+    .item-count { font-size: 0.85rem; color: var(--text-muted); }
+    .roadmap-item ul { padding-left: 1.5rem; }
+    .roadmap-item li { margin-bottom: 0.5rem; font-size: 0.9rem; line-height: 1.5; }
+
+    /* TECH GRID */
+    .tech-grid { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .tech-category h4 { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.4rem; }
+    .tech-tag {
+      display: inline-block;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      margin: 0.2rem;
+    }
+
+    /* NARRATIVE */
+    .narrative {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+    }
+    .narrative h1, .narrative h2, .narrative h3 { margin: 1rem 0 0.5rem; }
+    .narrative p { margin-bottom: 0.8rem; }
+    .narrative ul { padding-left: 1.5rem; margin-bottom: 0.8rem; }
+    .narrative li { margin-bottom: 0.3rem; }
+
+    .no-findings, .no-narrative { color: var(--text-muted); font-style: italic; }
+
+    /* FOOTER */
+    .report-footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      body { background: white; color: #1a1a1a; }
+      .vuln-card, .stat-card, .executive-summary, .roadmap-item, .narrative, .risk-score-section {
+        background: #f8f9fa; border-color: #dee2e6;
+      }
+      .report-header { background: #f1f3f5; }
+      .vuln-section pre { background: #f1f3f5; }
+    }
+
+    @media (max-width: 600px) {
+      .report-container { padding: 1rem; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+      .report-meta { flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-container">
+    <!-- HEADER -->
+    <div class="report-header">
+      <div class="logo">🛡️</div>
+      <h1>Security Audit Report</h1>
+      <p class="subtitle">AI-Powered Vulnerability Assessment</p>
+      <div class="report-meta">
+        <span>📋 {{REPORT_ID}}</span>
+        <span>🎯 {{TARGET}}</span>
+        <span>📅 {{GENERATED_AT}}</span>
+        <span>🤖 Models: {{MODELS_USED}}</span>
+      </div>
+    </div>
+
+    <!-- RISK SCORE -->
+    <div class="risk-score-section">
+      <div class="risk-circle" style="background: {{RISK_COLOR}}; box-shadow: 0 0 40px {{RISK_COLOR}}40">{{RISK_SCORE}}</div>
+      <div class="risk-label" style="color: {{RISK_COLOR}}">{{RISK_RATING}} RISK</div>
+      <div class="risk-sublabel">Overall Security Posture Score</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">{{TOTAL_VULNS}}</div>
+        <div class="stat-label">Total Findings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--critical)">{{CRITICAL_COUNT}}</div>
+        <div class="stat-label">Critical</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--high)">{{HIGH_COUNT}}</div>
+        <div class="stat-label">High</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--medium)">{{MEDIUM_COUNT}}</div>
+        <div class="stat-label">Medium</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--low)">{{LOW_COUNT}}</div>
+        <div class="stat-label">Low</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--success)">{{CONSENSUS_COUNT}}</div>
+        <div class="stat-label">AI Consensus</div>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE SUMMARY -->
+    <div class="section">
+      <div class="section-title">📋 Executive Summary</div>
+      <div class="executive-summary">{{EXECUTIVE_SUMMARY}}</div>
+    </div>
+
+    <!-- TECHNOLOGY STACK -->
+    <div class="section">
+      <div class="section-title">🔧 Technology Stack</div>
+      {{TECHNOLOGY_STACK}}
+    </div>
+
+    <!-- VULNERABILITIES -->
+    <div class="section">
+      <div class="section-title">🔴 Vulnerability Findings</div>
+      {{VULNERABILITY_CARDS}}
+    </div>
+
+    <!-- DEEP AI FINDINGS -->
+    <div class="section">
+      <div class="section-title">🧠 AI Deep Analysis — Unknown Patterns & Logic Flaws</div>
+      {{DEEP_FINDINGS}}
+    </div>
+
+    <!-- AI NARRATIVE -->
+    <div class="section">
+      <div class="section-title">📝 AI-Generated Analysis</div>
+      {{NARRATIVE}}
+    </div>
+
+    <!-- REMEDIATION ROADMAP -->
+    <div class="section">
+      <div class="section-title">🗺️ Remediation Roadmap</div>
+      {{REMEDIATION_ROADMAP}}
+    </div>
+
+    <!-- FOOTER -->
+    <div class="report-footer">
+      <p>Generated by <strong>AI Security Auditor</strong> — Multi-Model AI Vulnerability Assessment</p>
+      <p>This report was generated using automated analysis tools and AI models. All findings should be verified manually before disclosure.</p>
+      <p>⚖️ Authorized security testing only. Unauthorized scanning is illegal.</p>
+    </div>
+  </div>
+</body>
+</html>

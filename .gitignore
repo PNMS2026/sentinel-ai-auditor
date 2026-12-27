@@ -1,0 +1,19 @@
+node_modules/
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# Generated scan reports (keep code & template!)
+reports/*.html
+reports/*.json
+reports/*.pdf
+!reports/templates/report.html
+
+# Logs / OS / Editor
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
